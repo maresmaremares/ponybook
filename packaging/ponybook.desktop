@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Ponybook
+Comment=Audiobook reader with per-character TTS voices
+# Replace __INSTALL_DIR__ with the absolute path of your clone, then copy
+# this file to ~/.local/share/applications/
+Exec=__INSTALL_DIR__/run.sh
+Icon=__INSTALL_DIR__/bookvoice/web/static/icon-512.png
+Terminal=false
+Categories=AudioVideo;Audio;

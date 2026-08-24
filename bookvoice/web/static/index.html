@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ponybook</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1d1f27">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<link rel="icon" href="/static/icon-192.png">
+</head>
+<body>
+
+<!-- Library screen -->
+<div id="library" class="screen">
+  <header class="lib-header">
+    <h1><img src="/static/icon-192.png" class="logo" alt=""> Ponybook</h1>
+    <button id="lib-settings" class="icon-btn" title="Settings">⚙</button>
+  </header>
+  <div class="import-row">
+    <label class="btn file-btn">Import file
+      <input type="file" id="file-input" accept=".epub,.txt,.text,.md,.pdf" hidden>
+    </label>
+    <input type="text" id="url-input" placeholder="…or paste a fimfiction URL">
+    <button id="url-go" class="btn">Fetch</button>
+  </div>
+  <div id="lib-status" class="status"></div>
+  <div id="continue-card" hidden></div>
+  <div id="book-list" class="book-list"></div>
+  <div id="idle-row" class="idle-row" hidden></div>
+  <div class="lib-footer">
+    <a href="/static/Ponybook.apk" download>📱 Get the Android app (APK)</a>
+  </div>
+</div>
+
+<!-- Reader screen -->
+<div id="readerScreen" class="screen" hidden>
+  <header class="reader-header">
+    <button id="back-btn" class="icon-btn" title="Library">‹</button>
+    <button id="chapters-btn" class="icon-btn chapters-toggle" title="Chapters">☰</button>
+    <div id="book-title" class="book-title"></div>
+    <div id="ann-status" class="ann-status"></div>
+    <button id="reannotate-btn" class="btn small"
+            title="Throw away all speaker/emotion annotations and run the LLM again">Reannotate</button>
+    <button id="delivery-btn" class="btn small">Delivery</button>
+    <button id="casting-btn" class="btn small">Casting</button>
+    <button id="settings-btn" class="icon-btn" title="Settings">⚙</button>
+  </header>
+
+  <div class="main">
+    <aside id="chapters"></aside>
+    <section id="reader" tabindex="0"></section>
+  </div>
+
+  <footer class="transport">
+    <button id="prev-btn" class="icon-btn" title="Previous line">⏮</button>
+    <button id="play-btn" class="icon-btn big" title="Play/pause">▶</button>
+    <button id="next-btn" class="icon-btn" title="Next line">⏭</button>
+    <button id="furthest-btn" class="icon-btn" hidden
+            title="Continue from the furthest point read">⇥</button>
+    <button id="regen-btn" class="icon-btn" title="Regenerate current sentence (new take)">↻</button>
+    <button id="regen-para-btn" class="icon-btn" title="Regenerate current paragraph (new takes)">↻¶</button>
+    <button id="mic-btn" class="icon-btn"
+            title="Broadcast over the virtual mic on the server">🎙</button>
+    <div id="spinner" class="spinner" hidden></div>
+    <div class="pos-block">
+      <div id="pos-label"></div>
+      <div id="speaker-label"></div>
+      <div id="activity-label" title="What the AI pipeline is doing right now"></div>
+    </div>
+    <span id="gap-label" class="gap-label" title="Extra pause between lines">+0.0s</span>
+    <input type="range" id="gap" min="0" max="3" step="0.1" value="0"
+           title="Extra pause between lines (thinking room)">
+    <button id="speed-btn" class="btn small" title="Playback speed">1.0×</button>
+    <input type="range" id="volume" min="0" max="1" step="0.02" value="1" title="Volume">
+  </footer>
+</div>
+
+<!-- Context menu -->
+<div id="ctx-menu" class="menu" hidden></div>
+
+<!-- Casting color picker -->
+<div id="color-pop" class="menu" hidden></div>
+
+<!-- Selection toolbar -->
+<div id="sel-bar" class="menu selbar" hidden>
+  <div class="mi" id="sel-play">▶ Play from here</div>
+  <div class="mi" id="sel-regen">↻ Regenerate from here to paragraph end</div>
+</div>
+
+<!-- Modals -->
+<div id="modal-backdrop" hidden>
+  <div id="casting-modal" class="modal" hidden>
+    <h2>Casting</h2>
+    <div id="casting-rows"></div>
+    <div class="modal-actions"><button class="btn" data-close>Close</button></div>
+  </div>
+  <div id="delivery-modal" class="modal" hidden>
+    <h2>Delivery direction</h2>
+    <p class="hint">Tell the narrator how to read this book. The LLM biases
+    every line's emotion, energy, and strength toward it. Examples:
+    <i>slower and more methodical, like a bedtime story</i> ·
+    <i>energetic radio-drama delivery</i> · <i>flat and deadpan</i>.
+    Applying re-annotates the whole book (a one-time LLM cost); already
+    rendered lines re-render as it goes. For literal slowness, use the
+    speed button in the player bar.</p>
+    <textarea id="delivery-text" rows="3"
+      placeholder="empty = default delivery"></textarea>
+    <div class="modal-actions">
+      <button class="btn" data-close>Cancel</button>
+      <button class="btn primary" id="delivery-apply">Apply</button>
+    </div>
+  </div>
+  <div id="settings-modal" class="modal" hidden>
+    <h2>Settings</h2>
+    <label>TTS server URL <input id="set-tts"></label>
+    <label>LLM base URL <input id="set-llm-base"></label>
+    <label>LLM API key <input id="set-llm-key" type="password" placeholder="unchanged"></label>
+    <label>LLM model <input id="set-llm-model"></label>
+    <label>Priority prefetch window (lines rendered first at the cursor;
+      the rest of the chapter always keeps rendering after)
+      <input id="set-prefetch" type="number" min="2" max="64"></label>
+    <label>Audio temperature <input id="set-temp" type="number" min="0.1" max="1.5" step="0.05"></label>
+    <label>Cache cap (MB) <input id="set-cache" type="number" min="256" step="256"></label>
+    <label>Current-line highlight
+      <select id="set-hl">
+        <option value="solid">Solid — accent block, dark text</option>
+        <option value="soft">Soft — keep speaker colors, accent bar</option>
+        <option value="classic">Classic — accent block, tinted text</option>
+      </select>
+    </label>
+    <label class="check"><input id="set-idle" type="checkbox">
+      Background fill (render audio for all books continuously; pauses
+      while audio plays or a blocked process, e.g. a game, is running)</label>
+    <div id="settings-status" class="status"></div>
+    <div class="modal-actions">
+      <button class="btn" id="settings-test">Test connections</button>
+      <button class="btn" data-close>Cancel</button>
+      <button class="btn primary" id="settings-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

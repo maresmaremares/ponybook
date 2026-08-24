@@ -1,0 +1,19 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Android build artifacts (build.sh regenerates; the clean prebuilt APK is
+# committed at bookvoice/web/static/Ponybook.apk)
+android/build_*/
+android/Ponybook.apk
+android/ponybook-release.keystore
+*.idsig
+
+# TTS server runtime state + downloaded model (fetched by download_model.py)
+tts-server/release/
+tts-server/voice_patch/
+tts-server/venv/
+tts-server/pronunciation_cache.json
+tts-server/server.log
+tts-server/outputs/

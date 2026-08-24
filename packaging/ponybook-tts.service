@@ -1,0 +1,13 @@
+[Unit]
+Description=Ponybook TTS server (moss-tts)
+After=network.target
+
+[Service]
+# Adjust the path to where you cloned the repo.
+ExecStart=%h/ponybook/tts-server/run_server.sh --host 0.0.0.0 --port 8000
+WorkingDirectory=%h/ponybook/tts-server
+Restart=on-failure
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

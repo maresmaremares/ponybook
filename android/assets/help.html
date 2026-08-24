@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponybook setup help</title>
+<style>
+  body { background:#14151a; color:#d8d5cd; font:16px/1.6 system-ui,sans-serif;
+         margin:0; padding:20px; }
+  h1 { color:#f6c945; font-size:24px; }
+  h2 { color:#f6c945; font-size:18px; margin-top:1.6em; }
+  code { background:#262933; border-radius:5px; padding:1px 6px; }
+  li { margin-bottom:.5em; }
+  .dim { color:#8b8fa0; }
+</style>
+</head>
+<body>
+<h1>Connecting Ponybook</h1>
+<p>This app is a remote control and player for a <b>Ponybook server</b>
+running on a computer. Nothing runs on the phone itself — you need the
+server set up first.</p>
+
+<h2>1. Set up the server (once)</h2>
+<p>On a computer with an NVIDIA GPU, follow the project README:
+install the TTS server (downloads the voice model, ~13&nbsp;GB) and start
+the Ponybook web server. When it works, opening
+<code>http://localhost:8765</code> in a browser on that computer shows
+the Ponybook library.</p>
+
+<h2>2. Find your computer's address</h2>
+<ul>
+  <li><b>Linux:</b> run <code>hostname -I</code> — the first number
+      (like <code>192.168.1.42</code>) is your address.</li>
+  <li><b>Windows:</b> run <code>ipconfig</code> and look for
+      "IPv4 Address".</li>
+</ul>
+
+<h2>3. Connect this app</h2>
+<p>Your phone must be on the <b>same Wi-Fi network</b> as the computer.
+On the setup screen enter:</p>
+<p><code>http://&lt;your computer's address&gt;:8765</code></p>
+<p>Tap <b>Test connection</b>, then <b>Connect</b>. That's it — the app
+remembers the address.</p>
+
+<h2>Listening away from home (optional)</h2>
+<p>To use Ponybook outside your Wi-Fi, put the phone and the computer on
+a private VPN such as <b>Tailscale</b> or <b>WireGuard</b>, then use the
+computer's VPN address instead of the LAN one. See the project's
+PHONE.md for a walkthrough.</p>
+
+<h2>Troubleshooting</h2>
+<ul>
+  <li><b>Test fails:</b> is the server running? Does
+      <code>http://localhost:8765</code> work on the computer itself?</li>
+  <li><b>Works on the computer, not the phone:</b> a firewall is likely
+      blocking port 8765 — allow it for your local network.</li>
+  <li><b>Wrong address saved:</b> the setup screen reappears whenever
+      the server can't be reached; just enter the new address.</li>
+</ul>
+
+<p class="dim">Ponybook · a fan project · voices are for personal use</p>
+</body>
+</html>

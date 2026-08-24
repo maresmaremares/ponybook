@@ -1,0 +1,15 @@
+[Unit]
+Description=Ponybook web server
+After=network.target
+
+[Service]
+# Adjust the path to where you cloned the repo.
+ExecStart=%h/ponybook/run_web.sh --host 0.0.0.0 --port 8765
+WorkingDirectory=%h/ponybook
+Restart=on-failure
+# SSE clients hold connections open; without these a stop hangs ~90s.
+TimeoutStopSec=5
+KillMode=mixed
+
+[Install]
+WantedBy=default.target

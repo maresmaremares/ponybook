@@ -1,0 +1,7 @@
+requests
+curl_cffi
+browser_cookie3
+fastapi
+uvicorn
+python-multipart
+websockets>=12
